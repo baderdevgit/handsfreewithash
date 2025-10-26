@@ -4,20 +4,47 @@
 Servo trayServo;
 Servo cigServo;
 
-const int cigServoStartingPos = 90;
-const int cigServoEndingPos = 150;
+const int IR_PIN = 25;
 
-const int trayServoStartingPos = 180;
-const int trayServoEndingPos = 120;
+const int cigServoBottomPos = 90;
+const int cigServoTopPos   = 150;
+
+const int trayServoDownPos = 180;
+const int trayServoTopPos   = 120;
+
+bool lastIRState = HIGH; // assume no detection at startup
 
 void setup() {
+  Serial.begin(115200);
+  pinMode(IR_PIN, INPUT);
+
   trayServo.attach(27);
   cigServo.attach(26);
 
-  trayServo.write(180);
-  cigServo.write(90);
+  trayServo.write(trayServoDownPos);
+  cigServo.write(cigServoBottomPos);
+
+  Serial.println("System ready.");
 }
 
 void loop() {
-  // Nothing else needed
+  int irState = digitalRead(IR_PIN);
+
+  // Trigger only when state changes
+  if (irState != lastIRState) {
+    if (irState == LOW) {
+      Serial.println("IR detected! Moving servos to ending positions.");
+      trayServo.write(trayServoTopPos);
+      cigServo.write(cigServoTopPos);
+    } else {
+      Serial.println("No detection. Returning to starting positions.");
+      trayServo.write(trayServoDownPos);
+      cigServo.write(cigServoBottomPos);
+    }
+
+    // Update last state
+    lastIRState = irState;
+  }
+
+  delay(50); // debounce/stability delay
 }
