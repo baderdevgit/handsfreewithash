@@ -1,6 +1,8 @@
 #include <Arduino.h>
 #include <ESP32Servo.h>
 
+void moveServoSmooth(Servo &servo, int start, int end, int stepDelay);
+
 Servo trayServo;
 Servo cigServo;
 
@@ -14,6 +16,20 @@ const int trayServoTopPos   = 120;
 const int trayServoBetweenPos = 140;
 
 bool lastIRState = HIGH; // assume no detection at startup
+
+void moveServoSmooth(Servo &servo, int start, int end, int stepDelay = 15) {
+  if (start < end) {
+    for (int pos = start; pos <= end; pos++) {
+      servo.write(pos);
+      delay(stepDelay);
+    }
+  } else {
+    for (int pos = start; pos >= end; pos--) {
+      servo.write(pos);
+      delay(stepDelay);
+    }
+  }
+}
 
 void setup() {
   Serial.begin(115200);
@@ -36,19 +52,25 @@ void loop() {
     if (irState == LOW) {
       Serial.println("IR detected! Moving servos to ending positions.");
       trayServo.write(trayServoDownPos);
-      cigServo.write(cigServoTopPos);
+      // cigServo.write(cigServoTopPos);
+      moveServoSmooth(cigServo, cigServoBottomPos, cigServoTopPos, 5);
     } else {
       Serial.println("No detection. Returning to starting positions.");
       cigServo.write(cigServoBottomPos);
       trayServo.write(trayServoDownPos);
       delay(500);
-      trayServo.write(trayServoTopPos);
-      delay(500);
+
+      // trayServo.write(trayServoTopPos);
+      moveServoSmooth(trayServo, trayServoDownPos, trayServoTopPos, 7);
       trayServo.write(trayServoBetweenPos);
       delay(200);
       trayServo.write(trayServoTopPos);
       delay(200);
-      trayServo.write(trayServoDownPos);
+      trayServo.write(trayServoBetweenPos);
+      delay(200);
+      trayServo.write(trayServoTopPos);
+      delay(200);
+      moveServoSmooth(trayServo, trayServoTopPos, trayServoDownPos, 6);
     }
 
     // Update last state
