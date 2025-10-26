@@ -11,6 +11,7 @@ const int cigServoTopPos   = 150;
 
 const int trayServoDownPos = 180;
 const int trayServoTopPos   = 120;
+const int trayServoBetweenPos = 140;
 
 bool lastIRState = HIGH; // assume no detection at startup
 
@@ -34,12 +35,20 @@ void loop() {
   if (irState != lastIRState) {
     if (irState == LOW) {
       Serial.println("IR detected! Moving servos to ending positions.");
-      trayServo.write(trayServoTopPos);
+      trayServo.write(trayServoDownPos);
       cigServo.write(cigServoTopPos);
     } else {
       Serial.println("No detection. Returning to starting positions.");
-      trayServo.write(trayServoDownPos);
       cigServo.write(cigServoBottomPos);
+      trayServo.write(trayServoDownPos);
+      delay(500);
+      trayServo.write(trayServoTopPos);
+      delay(500);
+      trayServo.write(trayServoBetweenPos);
+      delay(200);
+      trayServo.write(trayServoTopPos);
+      delay(200);
+      trayServo.write(trayServoDownPos);
     }
 
     // Update last state
