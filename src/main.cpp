@@ -10,6 +10,8 @@ const int IR_PIN = 25;
 
 const int cigServoBottomPos = 90;
 const int cigServoTopPos   = 150;
+const int cigServoBetweenPos = 120;
+const int cigServoAshTrayPos = 80;
 
 const int trayServoDownPos = 180;
 const int trayServoTopPos   = 120;
@@ -60,17 +62,22 @@ void loop() {
       trayServo.write(trayServoDownPos);
       delay(500);
 
-      // trayServo.write(trayServoTopPos);
+      //move ash tray Up
       moveServoSmooth(trayServo, trayServoDownPos, trayServoTopPos, 7);
-      trayServo.write(trayServoBetweenPos);
+
+      // trayServo.write(trayServoBetweenPos);
+      cigServo.write(cigServoBetweenPos);
       delay(200);
-      trayServo.write(trayServoTopPos);
+      cigServo.write(cigServoAshTrayPos);
       delay(200);
-      trayServo.write(trayServoBetweenPos);
+      cigServo.write(cigServoBetweenPos);
       delay(200);
-      trayServo.write(trayServoTopPos);
+      cigServo.write(cigServoAshTrayPos);
       delay(200);
+
+      //ash tray down
       moveServoSmooth(trayServo, trayServoTopPos, trayServoDownPos, 6);
+      cigServo.write(cigServoBottomPos);      
     }
 
     // Update last state
